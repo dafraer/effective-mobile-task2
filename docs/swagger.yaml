@@ -1,0 +1,300 @@
+basePath: /
+definitions:
+  api.addSubscriptionRequest:
+    properties:
+      end_date:
+        example: "2026-07-01"
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        example: "2026-07-01"
+        type: string
+      user_id:
+        type: string
+    type: object
+  api.addSubscriptionResponse:
+    properties:
+      id:
+        type: string
+    type: object
+  api.getSubscriptionResponse:
+    properties:
+      end_date:
+        example: "2026-07-01"
+        type: string
+      id:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        example: "2026-07-01"
+        type: string
+      user_id:
+        type: string
+    type: object
+  api.listSubscriptionsResponse:
+    properties:
+      end_date:
+        example: "2026-07-01"
+        type: string
+      id:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        example: "2026-07-01"
+        type: string
+      user_id:
+        type: string
+    type: object
+  api.totalCostResponse:
+    properties:
+      total_cost:
+        type: integer
+    type: object
+  api.updateSubscriptionRequest:
+    properties:
+      end_date:
+        example: "2026-07-01"
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        example: "2026-07-01"
+        type: string
+      user_id:
+        type: string
+    type: object
+host: localhost:8000
+info:
+  contact: {}
+  description: Technical task for the position of Junior Golang Developer at Effective
+    Mobile
+  title: Effective Mobile Task API
+  version: "1.0"
+paths:
+  /subscriptions:
+    get:
+      description: Returns subscriptions filtered by optional query parameters.
+      parameters:
+      - description: Filter by service name
+        in: query
+        name: service_name
+        type: string
+      - description: Filter by exact price
+        in: query
+        name: price
+        type: integer
+      - description: Filter by user id (UUID)
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by start date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: Filter by end date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: List of subscriptions
+          schema:
+            items:
+              $ref: '#/definitions/api.listSubscriptionsResponse'
+            type: array
+        "400":
+          description: Bad Request (invalid query parameter value or format)
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: List subscriptions
+      tags:
+      - Subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Creates a new subscription record and returns generated id.
+      parameters:
+      - description: Subscription to create
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/api.addSubscriptionRequest'
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: Created subscription id
+          schema:
+            $ref: '#/definitions/api.addSubscriptionResponse'
+        "400":
+          description: Bad Request (invalid JSON, invalid user_id, missing required
+            fields, or invalid start_date)
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Create subscription
+      tags:
+      - Subscriptions
+  /subscriptions/{id}:
+    delete:
+      description: Deletes a subscription record by id.
+      parameters:
+      - description: Subscription UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request (invalid id)
+          schema:
+            type: string
+        "404":
+          description: Subscription not found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Delete subscription
+      tags:
+      - Subscriptions
+    get:
+      description: Returns a single subscription record.
+      parameters:
+      - description: Subscription UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: Subscription record
+          schema:
+            $ref: '#/definitions/api.getSubscriptionResponse'
+        "400":
+          description: Bad Request (invalid id format)
+          schema:
+            type: string
+        "404":
+          description: Not Found (subscription not found)
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get subscription by id
+      tags:
+      - Subscriptions
+    patch:
+      consumes:
+      - application/json
+      description: Partially updates a subscription record. Only provided JSON fields
+        are updated.
+      parameters:
+      - description: Subscription UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: subscription
+        required: true
+        schema:
+          $ref: '#/definitions/api.updateSubscriptionRequest'
+      produces:
+      - text/plain
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request (invalid id, invalid JSON, invalid user_id, or
+            no fields to update)
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Update subscription
+      tags:
+      - Subscriptions
+  /total_cost:
+    get:
+      description: Calculates total cost of subscriptions for the given period, optionally
+        filtered by service name and/or user id.
+      parameters:
+      - description: Start date (YYYY-MM-DD)
+        in: query
+        name: from
+        required: true
+        type: string
+      - description: End date (YYYY-MM-DD)
+        in: query
+        name: to
+        required: true
+        type: string
+      - description: Filter by service name
+        in: query
+        name: service_name
+        type: string
+      - description: Filter by user id (UUID)
+        in: query
+        name: user_id
+        type: string
+      produces:
+      - application/json
+      - text/plain
+      responses:
+        "200":
+          description: Total cost
+          schema:
+            $ref: '#/definitions/api.totalCostResponse'
+        "400":
+          description: Bad Request (invalid dates, invalid user_id, or invalid time
+            range)
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get total cost
+      tags:
+      - Subscriptions
+schemes:
+- http
+swagger: "2.0"

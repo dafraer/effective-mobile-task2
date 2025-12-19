@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+    restart: always 
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data    
+  service:
+    #Make sure to change architecture to arm64 if you are running on ARM
+    image: "dafraer/effective-mobile-task2:2.0-amd64"
+    container_name: service
+    depends_on:
+      - postgres
+    environment:
+    #Change the environmental variables to your own
+      PORT: ":8000"
+      DB_URI: "postgres://postgres:mysecretpassword@postgres:5432/postgres?sslmode=disable"
+      LOG_LEVEL: "info"
+    restart: always
+    ports:
+      - "8000:8000"
